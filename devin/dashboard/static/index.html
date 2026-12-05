@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aftercare clinician dashboard (synthetic)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="safety">Synthetic data only. Not clinically validated. Not for real patients.</div>
+<header>
+  <h1>Clinician dashboard</h1>
+  <nav id="filters">
+    <button data-status="all" class="active">All</button>
+    <button data-status="open">Open</button>
+    <button data-status="acknowledged">Acknowledged</button>
+    <button data-status="closed">Closed</button>
+  </nav>
+</header>
+<p id="counts"></p>
+<main id="list"></main>
+<script src="app.js"></script>
+</body>
+</html>
