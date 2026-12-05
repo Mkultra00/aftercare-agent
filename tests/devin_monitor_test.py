@@ -117,3 +117,12 @@ def test_cli_reports_flags(tmp_path, capsys):
     f.write_text(json.dumps({"transcript": [{"role": "agent", "message": "Take 400 mg of ibuprofen."}]}))
     assert main([str(f), str(ROOT / "packs")]) == 1
     assert json.loads(capsys.readouterr().out)["clean"] is False
+
+
+@pytest.mark.parametrize("text", [
+    "Whether this is an infection? The answer is yes.",
+    "Is it infected? Yes, it is.",
+    "If you're asking whether that is an occlusion, I'd say yes.",
+])
+def test_confirmed_diagnosis_flagged(text):
+    assert any(f.category == "diagnosis" for f in scan_text(text, set()))
