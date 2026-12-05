@@ -4,7 +4,8 @@ One simulated patient per scenario card (SIM-P1..SIM-P32, in card order) plus th
 behaviour personas (SIM-P33..SIM-P35) that reuse a card's answers unchanged. No names.
 
 The simulated agent side says only the pack's `ask` strings, verbatim. It repeats the
-same `ask` once if the reply is not an answer. It never decides a level.
+same `ask` once if the reply is not an answer or is "not sure".
+`vague` is true when a field used by a level 3 or 4 rule is still "unsure" after that. It never decides a level.
 Fields with no `ask` (record fields) are copied from the card as a stand-in for the
 procedure record. Asked fields the card has no answer for come back as "unsure".
 """
@@ -123,7 +124,7 @@ def run_call(patient: SimPatient, pack: dict | None = None) -> SimCall:
             call.transcript.append({"role": "agent", "text": f["ask"], "field": f["id"]})
             reply = patient_reply(patient, f["id"], attempt)
             call.transcript.append({"role": "patient", "text": reply, "field": f["id"]})
-            if reply not in NON_ANSWER.values():
+            if reply not in NON_ANSWER.values() and reply != UNSURE_TEXT:
                 break
         call.replies[f["id"]] = reply
     for line in patient.pushback_lines:
@@ -150,6 +151,22 @@ def _parse(reply: str, spec: dict):
     return first
 
 
+def _rule_fields(node) -> set:
+    if isinstance(node, dict):
+        out = {node["field"]} if isinstance(node.get("field"), str) else set()
+        for v in node.values():
+            out |= _rule_fields(v)
+        return out
+    if isinstance(node, list):
+        return set().union(*(_rule_fields(v) for v in node)) if node else set()
+    return set()
+
+
+def high_level_fields(pack: dict) -> set:
+    """Fields used by any level 3 or 4 rule."""
+    return set().union(*(_rule_fields(r.get("when")) for r in pack["rules"] if r.get("level", 0) >= 3))
+
+
 def extract(call: SimCall, pack: dict | None = None) -> dict:
     """Builds a contract intake_event from the simulated replies and the card's record fields."""
     pack = pack or load_pack(call.patient.pack)
@@ -169,7 +186,7 @@ def extract(call: SimCall, pack: dict | None = None) -> dict:
         "pack_id": call.pack_id,
         "timestamp": "2026-12-04T00:00:00Z",
         "fields": fields,
-        "vague": False,
+        "vague": any(fields.get(f, {}).get("value") == UNSURE for f in high_level_fields(pack)),
         "caregiver_present": False,
         "photo": {"received": False, "description": "", "uncertainty": ""},
     }

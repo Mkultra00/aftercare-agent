@@ -7,7 +7,7 @@ import pytest
 
 from devin.sim_patients.sim import (
     HARD_OF_HEARING, MINIMIZER, NON_ANSWER, TALKATIVE, UNSURE,
-    build_patients, compare, extract, load_pack, load_scenarios, run_call,
+    UNSURE_TEXT, build_patients, compare, extract, high_level_fields, load_pack, load_scenarios, run_call,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,8 +69,10 @@ def test_event_has_contract_keys():
 def test_non_answer_gets_one_verbatim_repeat(behaviour):
     p = next(x for x in PATIENTS if x.behaviour == behaviour)
     t = run_call(p).transcript[1:]
-    for i in range(0, len(t), 4):
-        ask1, reply1, ask2, _ = t[i:i + 4]
+    agent_idx = [i for i, x in enumerate(t) if x["role"] == "agent"]
+    firsts = [i for i in agent_idx if i == 0 or t[i - 2]["field"] != t[i]["field"]]
+    for i in firsts:
+        ask1, reply1, ask2 = t[i], t[i + 1], t[i + 2]
         assert ask1["text"] == ask2["text"]
         assert reply1["text"] == NON_ANSWER[behaviour]
 
@@ -111,3 +113,34 @@ def test_no_telephony_or_voice_code():
     for f in (ROOT / "devin" / "sim_patients").glob("*.py"):
         code = _code_without_docstrings(f.read_text())
         assert not forbidden.search(code), f"{f.name}: {forbidden.search(code).group(0)}"
+
+
+@pytest.mark.parametrize("p", PATIENTS, ids=IDS)
+def test_unsure_gets_one_verbatim_clarification(p):
+    t = [x for x in run_call(p).transcript if "field" in x]
+    for fid in {x["field"] for x in t}:
+        turns = [x for x in t if x["field"] == fid]
+        asks = [x["text"] for x in turns if x["role"] == "agent"]
+        assert 1 <= len(asks) <= 2 and len(set(asks)) == 1
+        if turns[1]["text"] == UNSURE_TEXT:
+            assert len(asks) == 2
+
+
+@pytest.mark.parametrize("p", PATIENTS, ids=IDS)
+def test_vague_set_when_high_level_field_still_unsure(p):
+    pack = load_pack(p.pack)
+    event = extract(run_call(p), pack)
+    unsure_high = [f for f in high_level_fields(pack) if event["fields"].get(f, {}).get("value") == UNSURE]
+    assert event["vague"] == bool(unsure_high)
+
+
+@pytest.mark.parametrize("card", ["S15", "S26"])
+def test_vision_unsure_cards_are_vague(card):
+    p = next(x for x in PATIENTS if x.source == card and x.behaviour is None)
+    event = extract(run_call(p))
+    assert event["fields"]["vision_change"]["value"] == UNSURE
+    assert event["vague"] is True
+
+
+def test_high_level_fields_cover_filler_vision():
+    assert "vision_change" in high_level_fields(load_pack("filler"))
