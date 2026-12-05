@@ -1,0 +1,248 @@
+{
+  "pack_id": "laser_v0",
+  "title": "Laser and energy-based device aftercare (thin pack)",
+  "status": "APPROVED_BY_DR_YOO_2026-12-04_for_hackathon_prototype_not_clinically_validated",
+  "evidence_note": "Thin pack: authored from clinical judgment. The literature retrieved describes device mechanisms but no complication-specific escalation criteria (PMID 35165220). Every threshold needs Dr. Yoo's sign-off.",
+  "engine": {
+    "levels": {
+      "0": "Routine: reassure, normal course",
+      "1": "Monitor: self-care advice, scheduled recheck call",
+      "2": "Clinician callback within 24 hours",
+      "3": "Urgent: clinician notified now, patient expects a call within 15 minutes, same-day in-person evaluation offered",
+      "4": "Emergency: patient told to call 911 / go to the ED now, clinician notified immediately"
+    },
+    "resolution": [
+      "The highest level that any rule produces wins.",
+      "If a field used by a level 3 or 4 rule is 'unsure' or extracted with confidence < 0.7, ask one clarifying question. If it is still unclear, treat the rule as met for level 2 at minimum and set vague=true.",
+      "If two sources conflict (patient vs. caregiver, words vs. photo), use the more concerning one.",
+      "The emergency path (level 4 rules marked emergency=true) runs before any other logic and uses the verbatim emergency script.",
+      "The AI never diagnoses, never gives treatment or dose advice, and never lowers a level set by a rule."
+    ]
+  },
+  "call_schedule": [
+    "day 1",
+    "day 3",
+    "day 7"
+  ],
+  "fields": [
+    {
+      "id": "device_type",
+      "type": "enum",
+      "values": [
+        "ablative",
+        "nonablative",
+        "rf_microneedling",
+        "other"
+      ],
+      "source": "record"
+    },
+    {
+      "id": "periocular_treated",
+      "type": "bool",
+      "source": "record"
+    },
+    {
+      "id": "days_since_treatment",
+      "type": "number",
+      "source": "record"
+    },
+    {
+      "id": "eye_symptoms",
+      "ask": "Any eye pain, vision change, or light sensitivity?",
+      "type": "bool"
+    },
+    {
+      "id": "blisters_beyond_expected",
+      "ask": "Do you have large blisters, or open weeping areas, more than your instructions described?",
+      "type": "bool"
+    },
+    {
+      "id": "grouped_blisters_or_tingling",
+      "ask": "Any small grouped blisters, or burning, tingling or itching before blisters, like a cold sore?",
+      "type": "bool"
+    },
+    {
+      "id": "cold_sore_history",
+      "ask": "Have you had cold sores before?",
+      "type": "bool"
+    },
+    {
+      "id": "pus_or_honey_crust",
+      "ask": "Any yellow crusting, pus, or a bad smell?",
+      "type": "bool"
+    },
+    {
+      "id": "spreading_redness",
+      "ask": "Is the redness spreading or getting hotter past the treated area?",
+      "type": "bool"
+    },
+    {
+      "id": "fever",
+      "ask": "Any fever or chills?",
+      "type": "bool"
+    },
+    {
+      "id": "pain_score",
+      "ask": "On a scale of 0 to 10, how much does it hurt?",
+      "type": "number"
+    },
+    {
+      "id": "pain_trend",
+      "ask": "Is the pain getting better, the same, or worse than yesterday?",
+      "type": "enum",
+      "values": [
+        "improving",
+        "same",
+        "worsening",
+        "unsure"
+      ]
+    },
+    {
+      "id": "pigment_change",
+      "ask": "Is the skin getting darker or lighter than your normal color in the treated area?",
+      "type": "enum",
+      "values": [
+        "none",
+        "darker",
+        "lighter"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "L-E1",
+      "level": 4,
+      "emergency": true,
+      "when": {
+        "all": [
+          {
+            "field": "periocular_treated",
+            "op": "is_true"
+          },
+          {
+            "field": "eye_symptoms",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Eye symptoms after periocular treatment.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "L-U1",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "pus_or_honey_crust",
+            "op": "is_true"
+          },
+          {
+            "field": "spreading_redness",
+            "op": "is_true"
+          },
+          {
+            "field": "fever",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Possible bacterial infection after resurfacing.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "L-U2",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "grouped_blisters_or_tingling",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Possible herpes simplex reactivation; patient with cold sore history is highest risk.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "L-U3",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "blisters_beyond_expected",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Blistering beyond the expected course may indicate deeper injury.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "L-C1",
+      "level": 2,
+      "when": {
+        "all": [
+          {
+            "field": "pain_trend",
+            "op": "eq",
+            "value": "worsening"
+          },
+          {
+            "field": "days_since_treatment",
+            "op": "gte",
+            "value": 2
+          }
+        ]
+      },
+      "reason": "Pain should be improving after the first days.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "L-C2",
+      "level": 2,
+      "when": {
+        "any": [
+          {
+            "field": "pigment_change",
+            "op": "in",
+            "value": [
+              "darker",
+              "lighter"
+            ]
+          }
+        ]
+      },
+      "reason": "Pigment change needs evaluation, especially in higher Fitzpatrick types.",
+      "evidence": "Clinical judgment; PMID 35165220 notes device choice matters for darker skin."
+    },
+    {
+      "id": "L-M1",
+      "level": 0,
+      "when": {
+        "all": [
+          {
+            "field": "pain_score",
+            "op": "lte",
+            "value": 4
+          },
+          {
+            "field": "pain_trend",
+            "op": "in",
+            "value": [
+              "improving",
+              "same"
+            ]
+          }
+        ]
+      },
+      "reason": "Expected redness, swelling and peeling.",
+      "evidence": "Clinical judgment."
+    }
+  ],
+  "default_level": 1,
+  "emergency_script": "I'm concerned about what you've told me, and it could be a serious problem after your laser treatment near your eyes. Please hang up and call 911 now, or have someone take you to the nearest emergency room right away. I am alerting Dr. Yoo right now. When you get there, tell them you had a laser treatment today.",
+  "approved_by": "Jane Yoo, MD, MPP",
+  "approved_on": "2026-12-04",
+  "approval_scope": "Approved as clinical content for the Health Frontier NYC prototype with synthetic data. Not clinically validated and not for use with real patients."
+}

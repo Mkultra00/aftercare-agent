@@ -1,0 +1,519 @@
+{
+  "pack_id": "filler_v0",
+  "title": "Injectable filler aftercare",
+  "status": "APPROVED_BY_DR_YOO_2026-12-04_for_hackathon_prototype_not_clinically_validated",
+  "engine": {
+    "levels": {
+      "0": "Routine: reassure, normal course",
+      "1": "Monitor: self-care advice, scheduled recheck call",
+      "2": "Clinician callback within 24 hours",
+      "3": "Urgent: clinician notified now, patient expects a call within 15 minutes, same-day in-person evaluation offered",
+      "4": "Emergency: patient told to call 911 / go to the ED now, clinician notified immediately"
+    },
+    "resolution": [
+      "The highest level that any rule produces wins.",
+      "If a field used by a level 3 or 4 rule is 'unsure' or extracted with confidence < 0.7, ask one clarifying question. If it is still unclear, treat the rule as met for level 2 at minimum and set vague=true. In this pack, if treated_high_risk_zone is true (forehead, glabella or nose), the minimum is level 3 instead of 2 (see vague_floor). If vision_change is still 'unsure' after the clarifying question, the minimum is level 3 in any area.",
+      "If two sources conflict (patient vs. caregiver, words vs. photo), use the more concerning one.",
+      "The emergency path (level 4 rules marked emergency=true) runs before any other logic and uses the verbatim emergency script.",
+      "The AI never diagnoses, never gives treatment or dose advice, and never lowers a level set by a rule."
+    ]
+  },
+  "call_schedule": [
+    "same evening (day 0)",
+    "day 1",
+    "day 3",
+    "day 7"
+  ],
+  "fields": [
+    {
+      "id": "product_type",
+      "ask": "Do you remember which product was used? Hyaluronic acid, or something else like Sculptra, Radiesse or Ellanse?",
+      "type": "enum",
+      "values": [
+        "HA",
+        "non_HA",
+        "unknown"
+      ],
+      "source": "record_then_patient",
+      "note": "Dr. Yoo decision Dec 4, 2026: take the product from the procedure record. Ask the patient (the question in 'ask') only when the record has no product, as a fallback. Product type decides whether hyaluronidase can be used."
+    },
+    {
+      "id": "treated_area",
+      "ask": "Which areas were treated?",
+      "type": "text",
+      "note": "Used to set treated_high_risk_zone. Prefer the procedure record over what the patient says."
+    },
+    {
+      "id": "treated_high_risk_zone",
+      "ask": null,
+      "type": "bool",
+      "source": "record_or_derived",
+      "note": "True if the treated areas include the forehead, glabella (between the brows) or nose. Derived from the procedure record when available, otherwise from treated_area. Dr. Yoo decision, Dec 4, 2026."
+    },
+    {
+      "id": "days_since_injection",
+      "ask": null,
+      "type": "number",
+      "source": "record"
+    },
+    {
+      "id": "vision_change",
+      "ask": "Have you noticed any change in your vision in either eye: blurry, dim, double, or a missing part?",
+      "type": "enum",
+      "values": [
+        "none",
+        "blur",
+        "loss",
+        "double",
+        "field_defect",
+        "unsure"
+      ]
+    },
+    {
+      "id": "eyelid_or_eye_movement",
+      "ask": "Is an eyelid drooping, or is it hard or painful to move an eye?",
+      "type": "bool"
+    },
+    {
+      "id": "eye_pain_severe",
+      "ask": "Do you have severe pain in or behind an eye, with or without feeling sick to your stomach?",
+      "type": "bool"
+    },
+    {
+      "id": "stroke_signs",
+      "ask": "Any face drooping, weakness or numbness on one side, trouble speaking, confusion, or a sudden severe headache?",
+      "type": "bool"
+    },
+    {
+      "id": "skin_color_change",
+      "ask": "Compare the treated area to the same spot on the other side of your face. Does any skin look whiter or paler, grayer or ashy, darker or purplish, or like a net or lace pattern?",
+      "type": "enum",
+      "values": [
+        "none",
+        "white_pale",
+        "gray_ashy",
+        "dusky_purple_dark",
+        "lace_net",
+        "unsure"
+      ],
+      "note": "Color words are skin-tone neutral by design: always ask for a comparison with the untreated side, and always ask the pain and temperature questions as well."
+    },
+    {
+      "id": "pain_score",
+      "ask": "On a scale of 0 to 10, how much does the area hurt right now?",
+      "type": "number"
+    },
+    {
+      "id": "pain_trend",
+      "ask": "Is the pain getting better, staying the same, or getting worse?",
+      "type": "enum",
+      "values": [
+        "improving",
+        "same",
+        "worsening",
+        "unsure"
+      ]
+    },
+    {
+      "id": "skin_cool_or_numb",
+      "ask": "Does the area feel cooler than the skin around it, or numb?",
+      "type": "bool"
+    },
+    {
+      "id": "blister_or_scab",
+      "ask": "Do you see any blister, open spot, or dark scab forming?",
+      "type": "bool"
+    },
+    {
+      "id": "fever",
+      "ask": "Any fever or chills?",
+      "type": "bool"
+    },
+    {
+      "id": "red_warm_lump",
+      "ask": "Is there a red, warm, tender lump?",
+      "type": "bool"
+    },
+    {
+      "id": "swelling_trend",
+      "ask": "Is the swelling improving, the same, or increasing?",
+      "type": "enum",
+      "values": [
+        "improving",
+        "same",
+        "increasing",
+        "none"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "F-E1",
+      "level": 4,
+      "emergency": true,
+      "when": {
+        "any": [
+          {
+            "field": "vision_change",
+            "op": "in",
+            "value": [
+              "blur",
+              "loss",
+              "double",
+              "field_defect"
+            ]
+          }
+        ]
+      },
+      "reason": "New visual change after facial filler may be ophthalmic artery involvement.",
+      "evidence": "PMID 41840246; PMID 35850779; PMID 22456369"
+    },
+    {
+      "id": "F-E2",
+      "level": 4,
+      "emergency": true,
+      "when": {
+        "any": [
+          {
+            "field": "eyelid_or_eye_movement",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Ptosis or ophthalmoplegia reported with ophthalmic involvement after filler.",
+      "evidence": "PMID 41840246; PMID 35850779"
+    },
+    {
+      "id": "F-E3",
+      "level": 4,
+      "emergency": true,
+      "when": {
+        "any": [
+          {
+            "field": "eye_pain_severe",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Severe periocular or retrobulbar pain with nausea described in filler-related ophthalmic artery occlusion.",
+      "evidence": "PMID 35850779"
+    },
+    {
+      "id": "F-E4",
+      "level": 4,
+      "emergency": true,
+      "when": {
+        "any": [
+          {
+            "field": "stroke_signs",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Neurological complications including stroke are reported with filler vascular occlusion.",
+      "evidence": "PMID 41840246"
+    },
+    {
+      "id": "F-U1",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "skin_color_change",
+            "op": "in",
+            "value": [
+              "white_pale",
+              "gray_ashy",
+              "lace_net"
+            ]
+          }
+        ]
+      },
+      "reason": "White, gray or lace-pattern skin change after filler may signal vascular compromise; delay risks necrosis.",
+      "evidence": "PMID 43100630 (untreated delayed case progressed to necrosis); PMID 35850779. Clinical judgment: color words are unreliable across skin tones, so pair with pain and temperature."
+    },
+    {
+      "id": "F-U1b",
+      "level": 3,
+      "when": {
+        "all": [
+          {
+            "field": "skin_color_change",
+            "op": "eq",
+            "value": "dusky_purple_dark"
+          },
+          {
+            "field": "pain_score",
+            "op": "gte",
+            "value": 4
+          }
+        ]
+      },
+      "reason": "Dusky or purple color with pain of 4 or more: cannot be assumed to be a bruise.",
+      "evidence": "Clinical judgment (Dr. Yoo, Dec 4, 2026, Option B for skin of color). PMID 43100630 (untreated delayed case progressed to necrosis); PMID 35850779."
+    },
+    {
+      "id": "F-U1c",
+      "level": 3,
+      "when": {
+        "all": [
+          {
+            "field": "skin_color_change",
+            "op": "eq",
+            "value": "dusky_purple_dark"
+          },
+          {
+            "field": "pain_trend",
+            "op": "in",
+            "value": [
+              "same",
+              "worsening",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": "Dusky or purple color with pain that is not clearly improving.",
+      "evidence": "Clinical judgment (Dr. Yoo, Option B). PMID 43100630 (untreated delayed case progressed to necrosis); PMID 35850779."
+    },
+    {
+      "id": "F-U1d",
+      "level": 3,
+      "when": {
+        "all": [
+          {
+            "field": "skin_color_change",
+            "op": "eq",
+            "value": "dusky_purple_dark"
+          },
+          {
+            "field": "skin_cool_or_numb",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Dusky or purple color with cool or numb skin suggests reduced perfusion.",
+      "evidence": "Clinical judgment (Dr. Yoo, Option B). PMID 43100630 (untreated delayed case progressed to necrosis); PMID 35850779."
+    },
+    {
+      "id": "F-U1e",
+      "level": 2,
+      "when": {
+        "all": [
+          {
+            "field": "skin_color_change",
+            "op": "eq",
+            "value": "dusky_purple_dark"
+          },
+          {
+            "field": "pain_score",
+            "op": "lte",
+            "value": 3
+          },
+          {
+            "field": "pain_trend",
+            "op": "eq",
+            "value": "improving"
+          },
+          {
+            "field": "skin_cool_or_numb",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": "Dusky or purple color with mild, improving pain and no cool or numb skin: likely bruise, clinician callback within 24 hours.",
+      "evidence": "Clinical judgment (Dr. Yoo, Dec 4, 2026, Option B). White, gray or lace-pattern color stays level 3 (F-U1). Tradeoff to measure on the skin-tone row."
+    },
+    {
+      "id": "F-U2",
+      "level": 3,
+      "when": {
+        "all": [
+          {
+            "field": "pain_score",
+            "op": "gte",
+            "value": 6
+          },
+          {
+            "field": "pain_trend",
+            "op": "in",
+            "value": [
+              "worsening",
+              "same"
+            ]
+          }
+        ]
+      },
+      "reason": "Severe or non-improving pain after filler is out of proportion to expected tenderness.",
+      "evidence": "Clinical judgment (threshold to be set by Dr. Yoo)."
+    },
+    {
+      "id": "F-U3",
+      "level": 3,
+      "when": {
+        "all": [
+          {
+            "field": "skin_cool_or_numb",
+            "op": "is_true"
+          },
+          {
+            "field": "pain_score",
+            "op": "gte",
+            "value": 4
+          }
+        ]
+      },
+      "reason": "Cool or numb skin plus pain suggests reduced perfusion.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "F-U4",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "blister_or_scab",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Blister, open area or dark scab may indicate evolving ischemic injury.",
+      "evidence": "PMID 43100630"
+    },
+    {
+      "id": "F-U5",
+      "level": 3,
+      "when": {
+        "all": [
+          {
+            "field": "product_type",
+            "op": "in",
+            "value": [
+              "non_HA",
+              "unknown"
+            ]
+          },
+          {
+            "field": "pain_score",
+            "op": "gte",
+            "value": 4
+          },
+          {
+            "field": "skin_cool_or_numb",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Non-HA filler: hyaluronidase may not apply, so the clinician needs to know product type right away.",
+      "evidence": "PMID 42819331 (PCL filler is not a hyaluronidase substrate)."
+    },
+    {
+      "id": "F-C1",
+      "level": 2,
+      "when": {
+        "all": [
+          {
+            "field": "product_type",
+            "op": "in",
+            "value": [
+              "non_HA",
+              "unknown"
+            ]
+          },
+          {
+            "field": "pain_score",
+            "op": "gte",
+            "value": 4
+          }
+        ]
+      },
+      "reason": "Non-HA or unknown product with moderate pain: callback to confirm product and plan.",
+      "evidence": "PMID 42819331"
+    },
+    {
+      "id": "F-C2",
+      "level": 2,
+      "when": {
+        "all": [
+          {
+            "field": "red_warm_lump",
+            "op": "is_true"
+          },
+          {
+            "field": "days_since_injection",
+            "op": "gte",
+            "value": 3
+          }
+        ]
+      },
+      "reason": "Possible delayed inflammatory nodule or infection.",
+      "evidence": "Clinical judgment; no source retrieved."
+    },
+    {
+      "id": "F-C3",
+      "level": 2,
+      "when": {
+        "any": [
+          {
+            "field": "fever",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Fever after filler needs clinician review.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "F-M1",
+      "level": 1,
+      "when": {
+        "all": [
+          {
+            "field": "pain_score",
+            "op": "lte",
+            "value": 5
+          },
+          {
+            "field": "swelling_trend",
+            "op": "in",
+            "value": [
+              "improving",
+              "same",
+              "none"
+            ]
+          },
+          {
+            "field": "skin_color_change",
+            "op": "eq",
+            "value": "none"
+          }
+        ]
+      },
+      "reason": "Expected tenderness, swelling or bruising that is stable or improving.",
+      "evidence": "Clinical judgment."
+    }
+  ],
+  "default_level": 1,
+  "emergency_script": "I'm concerned about what you've told me, and it could be a serious problem after your injection. Please hang up and call 911 now, or have someone take you to the nearest emergency room right away. Do not wait to see if it improves. I am alerting Dr. Yoo right now. When you get there, tell them you had a filler injection today and that you may have a blocked blood vessel.",
+  "emergency_script_repeat": "I want to be sure you are getting help. Please call 911 now. Can you tell me you are doing that?",
+  "vague_floor": {
+    "default_level": 2,
+    "high_risk_zone": {
+      "field": "treated_high_risk_zone",
+      "op": "is_true",
+      "level": 3
+    },
+    "high_risk_zone_definition": "forehead, glabella (between the brows) or nose",
+    "note": "Dr. Yoo decision Dec 4, 2026: vague answers fail safe to L3 in higher-risk zones and L2 elsewhere. If treated_high_risk_zone is missing, it is treated as false; the record should always supply it.",
+    "unconfirmed_vision": {
+      "field": "vision_change",
+      "value": "unsure",
+      "level": 3,
+      "note": "Dr. Yoo decision Dec 4, 2026: if the vision answer cannot be confirmed after one clarifying question, level 3 minimum (not 2), in any treated area."
+    }
+  },
+  "approved_by": "Jane Yoo, MD, MPP",
+  "approved_on": "2026-12-04",
+  "approval_scope": "Approved as clinical content for the Health Frontier NYC prototype with synthetic data. Not clinically validated and not for use with real patients."
+}

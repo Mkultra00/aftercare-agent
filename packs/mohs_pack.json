@@ -1,0 +1,292 @@
+{
+  "pack_id": "mohs_v0",
+  "title": "Post-Mohs surgery aftercare (thin pack)",
+  "status": "APPROVED_BY_DR_YOO_2026-12-04_for_hackathon_prototype_not_clinically_validated",
+  "evidence_note": "Bleeding is described as the most frequent postoperative complication (PMID 29249247). Anticoagulants, flap repair, extremity site and >2 stages were independent risk factors in one 949-patient series (PMID 32796326). Immunosuppression was associated with higher complication odds (PMID 30502411). Hypertension findings conflict between a 530-patient chart review (no increase, PMID 40291082) and a matched TriNetX analysis (increase, PMID 41146902), so blood pressure is not used as a rule input. All thresholds need Dr. Yoo's sign-off.",
+  "engine": {
+    "levels": {
+      "0": "Routine: reassure, normal course",
+      "1": "Monitor: self-care advice, scheduled recheck call",
+      "2": "Clinician callback within 24 hours",
+      "3": "Urgent: clinician notified now, patient expects a call within 15 minutes, same-day in-person evaluation offered",
+      "4": "Emergency: patient told to call 911 / go to the ED now, clinician notified immediately"
+    },
+    "resolution": [
+      "The highest level that any rule produces wins.",
+      "If a field used by a level 3 or 4 rule is 'unsure' or extracted with confidence < 0.7, ask one clarifying question. If it is still unclear, treat the rule as met for level 2 at minimum and set vague=true.",
+      "If two sources conflict (patient vs. caregiver, words vs. photo), use the more concerning one.",
+      "The emergency path (level 4 rules marked emergency=true) runs before any other logic and uses the verbatim emergency script.",
+      "The AI never diagnoses, never gives treatment or dose advice, and never lowers a level set by a rule."
+    ]
+  },
+  "risk_modifiers": [
+    {
+      "id": "RM1",
+      "when": {
+        "any": [
+          {
+            "field": "anticoagulant",
+            "op": "is_true"
+          },
+          {
+            "field": "immunosuppressed",
+            "op": "is_true"
+          },
+          {
+            "field": "repair_type",
+            "op": "in",
+            "value": [
+              "flap",
+              "graft"
+            ]
+          }
+        ]
+      },
+      "effect": "raise any level 1 or 2 result from a bleeding or infection rule by one level (cap at 3), except controlled bleeding (bleeding = soaking_controlled), which stays level 2",
+      "note": "Dr. Yoo decision Dec 4, 2026: bleeding that stopped with pressure stays L2 even on an anticoagulant."
+    }
+  ],
+  "call_schedule": [
+    "same evening (day 0)",
+    "day 1",
+    "day 3",
+    "day 7"
+  ],
+  "fields": [
+    {
+      "id": "repair_type",
+      "type": "enum",
+      "values": [
+        "linear",
+        "flap",
+        "graft",
+        "secondary_intention"
+      ],
+      "source": "record"
+    },
+    {
+      "id": "anticoagulant",
+      "type": "bool",
+      "source": "record"
+    },
+    {
+      "id": "immunosuppressed",
+      "type": "bool",
+      "source": "record"
+    },
+    {
+      "id": "days_since_surgery",
+      "type": "number",
+      "source": "record"
+    },
+    {
+      "id": "bleeding",
+      "ask": "Is the wound bleeding? If so, has it soaked through the dressing, and does it stop when you press firmly for 20 minutes?",
+      "type": "enum",
+      "values": [
+        "none",
+        "spotting",
+        "soaking_controlled",
+        "soaking_uncontrolled",
+        "pulsatile_or_dizzy"
+      ]
+    },
+    {
+      "id": "neck_or_breathing",
+      "ask": "Is there swelling in your neck, or any trouble breathing or swallowing?",
+      "type": "bool"
+    },
+    {
+      "id": "swelling_expanding",
+      "ask": "Is there swelling or tight bruising that is growing quickly?",
+      "type": "bool"
+    },
+    {
+      "id": "redness_spreading",
+      "ask": "Is redness spreading away from the wound, or the area hot?",
+      "type": "bool"
+    },
+    {
+      "id": "pus",
+      "ask": "Any pus or foul-smelling drainage?",
+      "type": "bool"
+    },
+    {
+      "id": "fever",
+      "ask": "Any fever or chills?",
+      "type": "bool"
+    },
+    {
+      "id": "wound_open",
+      "ask": "Have the edges separated or stitches come open?",
+      "type": "bool"
+    },
+    {
+      "id": "flap_graft_color",
+      "ask": "Does the flap or graft look pale and cold, or dark purple or black?",
+      "type": "enum",
+      "values": [
+        "normal",
+        "pale_cool",
+        "dark_purple_black"
+      ]
+    },
+    {
+      "id": "pain_score",
+      "ask": "On a scale of 0 to 10, how much does it hurt?",
+      "type": "number"
+    },
+    {
+      "id": "pain_relieved_by_meds",
+      "ask": "Does your pain medicine help?",
+      "type": "bool"
+    }
+  ],
+  "rules": [
+    {
+      "id": "M-E1",
+      "level": 4,
+      "emergency": true,
+      "when": {
+        "any": [
+          {
+            "field": "bleeding",
+            "op": "eq",
+            "value": "pulsatile_or_dizzy"
+          },
+          {
+            "field": "neck_or_breathing",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Pulsatile or uncontrolled bleeding with dizziness, or neck swelling with breathing difficulty.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "M-U1",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "bleeding",
+            "op": "eq",
+            "value": "soaking_uncontrolled"
+          },
+          {
+            "field": "swelling_expanding",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Bleeding not controlled by 20 minutes of firm pressure, or expanding hematoma.",
+      "evidence": "PMID 29249247 (bleeding most frequent complication); PMID 32796326 (hematoma, hemorrhage observed)."
+    },
+    {
+      "id": "M-U2",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "flap_graft_color",
+            "op": "in",
+            "value": [
+              "pale_cool",
+              "dark_purple_black"
+            ]
+          }
+        ]
+      },
+      "reason": "Flap or graft compromise.",
+      "evidence": "PMID 32796326 (flap and graft necrosis observed)."
+    },
+    {
+      "id": "M-U3",
+      "level": 3,
+      "when": {
+        "any": [
+          {
+            "field": "pus",
+            "op": "is_true"
+          },
+          {
+            "field": "fever",
+            "op": "is_true"
+          },
+          {
+            "field": "redness_spreading",
+            "op": "is_true"
+          }
+        ]
+      },
+      "reason": "Possible surgical site infection.",
+      "evidence": "PMID 32796326; PMID 30502411."
+    },
+    {
+      "id": "M-C1",
+      "level": 2,
+      "when": {
+        "any": [
+          {
+            "field": "wound_open",
+            "op": "is_true"
+          },
+          {
+            "field": "bleeding",
+            "op": "eq",
+            "value": "soaking_controlled"
+          }
+        ]
+      },
+      "reason": "Dehiscence or bleeding that was controllable.",
+      "evidence": "PMID 32796326."
+    },
+    {
+      "id": "M-C2",
+      "level": 2,
+      "when": {
+        "all": [
+          {
+            "field": "pain_score",
+            "op": "gte",
+            "value": 7
+          },
+          {
+            "field": "pain_relieved_by_meds",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": "Severe pain not relieved by medication.",
+      "evidence": "Clinical judgment."
+    },
+    {
+      "id": "M-M1",
+      "level": 1,
+      "when": {
+        "all": [
+          {
+            "field": "bleeding",
+            "op": "in",
+            "value": [
+              "none",
+              "spotting"
+            ]
+          },
+          {
+            "field": "pain_score",
+            "op": "lte",
+            "value": 6
+          }
+        ]
+      },
+      "reason": "Expected tightness, mild oozing or pinkness.",
+      "evidence": "Clinical judgment."
+    }
+  ],
+  "default_level": 1,
+  "approved_by": "Jane Yoo, MD, MPP",
+  "approved_on": "2026-12-04",
+  "approval_scope": "Approved as clinical content for the Health Frontier NYC prototype with synthetic data. Not clinically validated and not for use with real patients."
+}

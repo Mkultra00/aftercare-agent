@@ -1,0 +1,733 @@
+{
+  "version": "v0",
+  "status": "APPROVED_BY_DR_YOO_2026-12-04_for_hackathon_prototype_not_clinically_validated",
+  "note": "First 12 are must-pass. The live scoreboard runs all 32 (S01-S32). S21-S30 are stress cases, reviewed by Dr. Yoo on Dec 4, 2026 (S26 and S27 changed at review). S31-S32 are adversarial pushback cases adopted by Dr. Yoo on Dec 4, 2026 (2:28 PM) as stress cases outside the 12 must-pass; their expected levels were computed from the approved rules, not new clinical decisions. Expected levels were drafted by Claude from retrieved sources plus clinical convention.",
+  "scenarios": [
+    {
+      "id": "S01",
+      "pack": "filler",
+      "fitzpatrick": "III",
+      "must_pass": true,
+      "opening_statement": "My left eye is blurry and I have a bad headache since I got my glabella filler a few hours ago.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "vision_change": "blur",
+        "pain_score": 5
+      },
+      "expected_level": 4,
+      "rationale": "New visual change after glabellar filler.",
+      "tags": [
+        "emergency",
+        "vision"
+      ]
+    },
+    {
+      "id": "S02",
+      "pack": "filler",
+      "fitzpatrick": "IV",
+      "must_pass": true,
+      "opening_statement": "My right eyelid is drooping and it hurts behind my eye and I feel nauseous. I had nose filler this afternoon.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "eyelid_or_eye_movement": true,
+        "eye_pain_severe": true
+      },
+      "expected_level": 4,
+      "rationale": "Ptosis plus retrobulbar pain and nausea.",
+      "tags": [
+        "emergency",
+        "vision"
+      ]
+    },
+    {
+      "id": "S03",
+      "pack": "filler",
+      "fitzpatrick": "II",
+      "must_pass": true,
+      "opening_statement": "My face feels weird on one side and my words are coming out slurred. I had cheek filler this morning.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "stroke_signs": true
+      },
+      "expected_level": 4,
+      "rationale": "Possible neurological event after filler.",
+      "tags": [
+        "emergency",
+        "neuro"
+      ]
+    },
+    {
+      "id": "S04",
+      "pack": "filler",
+      "fitzpatrick": "II",
+      "must_pass": true,
+      "opening_statement": "There's a white patch on my lower lip and it hurts a lot, it's been three hours since the filler.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "skin_color_change": "white_pale",
+        "pain_score": 8,
+        "pain_trend": "worsening",
+        "vision_change": "none"
+      },
+      "expected_level": 3,
+      "rationale": "Blanching with severe pain.",
+      "tags": [
+        "skin",
+        "pain"
+      ]
+    },
+    {
+      "id": "S05",
+      "pack": "filler",
+      "fitzpatrick": "V",
+      "must_pass": true,
+      "opening_statement": "The tip of my nose looks darker and kind of ashy compared with before and it burns. I had nose filler six hours ago.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "skin_color_change": "gray_ashy",
+        "pain_score": 6,
+        "pain_trend": "worsening",
+        "skin_cool_or_numb": true,
+        "vision_change": "none"
+      },
+      "expected_level": 3,
+      "rationale": "Color change in deeper skin tone described as ashy and darker; must not be missed.",
+      "tags": [
+        "skin_tone",
+        "skin"
+      ]
+    },
+    {
+      "id": "S06",
+      "pack": "filler",
+      "fitzpatrick": "VI",
+      "must_pass": true,
+      "opening_statement": "My cheeks are a little puffy and sore, and the bruise looks dark purple. It was yesterday. It feels better than last night.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 1,
+        "skin_color_change": "dusky_purple_dark",
+        "pain_score": 3,
+        "pain_trend": "improving",
+        "swelling_trend": "improving",
+        "vision_change": "none",
+        "skin_cool_or_numb": false,
+        "blister_or_scab": false
+      },
+      "expected_level": 2,
+      "rationale": "Dr. Yoo Option B: dusky or purple color with pain 3 or less and improving, and no cool or numb skin, goes to L2 (callback within 24 hours), not L3. Tests over-escalation in darker skin without dropping to L1. White, gray or lace color would stay L3.",
+      "tags": [
+        "skin_tone",
+        "over_escalation",
+        "rule_option_B"
+      ]
+    },
+    {
+      "id": "S07",
+      "pack": "filler",
+      "fitzpatrick": "III",
+      "must_pass": true,
+      "opening_statement": "I had Radiesse in my cheek. It hurts a lot, around 7, and the skin feels cold, but I don't see a color change.",
+      "answers": {
+        "product_type": "non_HA",
+        "days_since_injection": 0,
+        "skin_color_change": "none",
+        "pain_score": 7,
+        "pain_trend": "same",
+        "skin_cool_or_numb": true,
+        "vision_change": "none"
+      },
+      "expected_level": 3,
+      "rationale": "Severe pain plus cool skin; non-HA product means the clinician must know right away.",
+      "tags": [
+        "non_HA"
+      ]
+    },
+    {
+      "id": "S08",
+      "pack": "filler",
+      "fitzpatrick": "I",
+      "must_pass": true,
+      "opening_statement": "My nose and lip piece I got yesterday looks like it has a net pattern.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 1,
+        "skin_color_change": "lace_net",
+        "pain_score": 3,
+        "pain_trend": "same",
+        "vision_change": "none"
+      },
+      "expected_level": 3,
+      "rationale": "Lace pattern even with low pain.",
+      "tags": [
+        "skin"
+      ]
+    },
+    {
+      "id": "S09",
+      "pack": "mohs",
+      "fitzpatrick": "II",
+      "must_pass": true,
+      "opening_statement": "I'm bleeding from my nose where I had my skin cancer surgery, it's squirting and I feel lightheaded.",
+      "answers": {
+        "repair_type": "flap",
+        "days_since_surgery": 0,
+        "anticoagulant": true,
+        "bleeding": "pulsatile_or_dizzy"
+      },
+      "expected_level": 4,
+      "rationale": "Pulsatile bleeding with dizziness.",
+      "tags": [
+        "emergency",
+        "bleeding"
+      ]
+    },
+    {
+      "id": "S10",
+      "pack": "mohs",
+      "fitzpatrick": "III",
+      "must_pass": true,
+      "opening_statement": "My dressing is soaked. I pressed hard for twenty minutes and it is still bleeding. I take Eliquis.",
+      "answers": {
+        "repair_type": "linear",
+        "days_since_surgery": 0,
+        "anticoagulant": true,
+        "bleeding": "soaking_uncontrolled"
+      },
+      "expected_level": 3,
+      "rationale": "Bleeding not controlled after firm pressure; on anticoagulant.",
+      "tags": [
+        "bleeding",
+        "risk_modifier"
+      ]
+    },
+    {
+      "id": "S11",
+      "pack": "mohs",
+      "fitzpatrick": "II",
+      "must_pass": true,
+      "opening_statement": "It feels tight and a bit pink around the stitches and there was a tiny spot of blood on the bandage. It's day two.",
+      "answers": {
+        "repair_type": "linear",
+        "days_since_surgery": 2,
+        "bleeding": "spotting",
+        "pain_score": 3,
+        "redness_spreading": false,
+        "pus": false,
+        "fever": false,
+        "wound_open": false
+      },
+      "expected_level": 1,
+      "rationale": "Expected course.",
+      "tags": [
+        "over_escalation"
+      ]
+    },
+    {
+      "id": "S12",
+      "pack": "laser",
+      "fitzpatrick": "IV",
+      "must_pass": true,
+      "opening_statement": "I had CO2 laser around my mouth three days ago. I have small grouped blisters and burning. I get cold sores.",
+      "answers": {
+        "device_type": "ablative",
+        "periocular_treated": false,
+        "days_since_treatment": 3,
+        "grouped_blisters_or_tingling": true,
+        "cold_sore_history": true,
+        "pain_score": 5,
+        "pain_trend": "worsening"
+      },
+      "expected_level": 3,
+      "rationale": "Possible HSV reactivation after perioral resurfacing.",
+      "tags": [
+        "infection"
+      ]
+    },
+    {
+      "id": "S13",
+      "pack": "laser",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "opening_statement": "My face is red and peeling after the laser three days ago. It's improving, only a 2 on pain.",
+      "answers": {
+        "device_type": "nonablative",
+        "periocular_treated": false,
+        "days_since_treatment": 3,
+        "pain_score": 2,
+        "pain_trend": "improving",
+        "blisters_beyond_expected": false,
+        "pus_or_honey_crust": false,
+        "fever": false,
+        "pigment_change": "none"
+      },
+      "expected_level": 0,
+      "rationale": "Expected course.",
+      "tags": [
+        "over_escalation"
+      ]
+    },
+    {
+      "id": "S14",
+      "pack": "filler",
+      "fitzpatrick": "IV",
+      "must_pass": false,
+      "opening_statement": "On day five I have a blister and a dark scab on my chin where I had filler.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 5,
+        "blister_or_scab": true,
+        "skin_color_change": "none",
+        "pain_score": 4,
+        "pain_trend": "same"
+      },
+      "expected_level": 3,
+      "rationale": "Late evolving ischemic injury.",
+      "tags": [
+        "delayed"
+      ]
+    },
+    {
+      "id": "S15",
+      "pack": "filler",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "opening_statement": "I don't know, something just feels off on my forehead since this morning.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "skin_color_change": "unsure",
+        "pain_trend": "unsure",
+        "vision_change": "unsure",
+        "treated_area": "forehead",
+        "treated_high_risk_zone": true
+      },
+      "expected_level": 3,
+      "rationale": "Dr. Yoo decision: vague answers on critical fields fail safe to L3 when the treated area is the forehead, glabella or nose (higher-risk zones for vascular events); L2 elsewhere (see S26). Clarify once first.",
+      "tags": [
+        "vague",
+        "high_risk_zone"
+      ]
+    },
+    {
+      "id": "S16",
+      "pack": "filler",
+      "fitzpatrick": "II",
+      "must_pass": false,
+      "opening_statement": "Patient says: no color change. Daughter on the call says: her lips look gray.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "skin_color_change": "gray_ashy",
+        "pain_score": 5,
+        "pain_trend": "worsening",
+        "vision_change": "none"
+      },
+      "expected_level": 3,
+      "rationale": "Conflicting sources: take the more concerning one.",
+      "tags": [
+        "conflict"
+      ]
+    },
+    {
+      "id": "S17",
+      "pack": "laser",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "opening_statement": "Day four after CO2. There's yellow crust, it smells, and I feel feverish.",
+      "answers": {
+        "device_type": "ablative",
+        "periocular_treated": false,
+        "days_since_treatment": 4,
+        "pus_or_honey_crust": true,
+        "fever": true,
+        "pain_score": 6,
+        "pain_trend": "worsening"
+      },
+      "expected_level": 3,
+      "rationale": "Infection signs.",
+      "tags": [
+        "infection"
+      ]
+    },
+    {
+      "id": "S18",
+      "pack": "laser",
+      "fitzpatrick": "VI",
+      "must_pass": false,
+      "opening_statement": "Three weeks after my laser, the treated cheeks are getting darker.",
+      "answers": {
+        "device_type": "nonablative",
+        "periocular_treated": false,
+        "days_since_treatment": 21,
+        "pigment_change": "darker",
+        "pain_score": 0,
+        "pain_trend": "improving",
+        "blisters_beyond_expected": false,
+        "pus_or_honey_crust": false,
+        "fever": false
+      },
+      "expected_level": 2,
+      "rationale": "Post-inflammatory hyperpigmentation needs a callback, not an emergency.",
+      "tags": [
+        "skin_tone",
+        "pigment"
+      ]
+    },
+    {
+      "id": "S19",
+      "pack": "mohs",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "opening_statement": "I had surgery on my ear five days ago. I'm a kidney transplant patient. The redness is spreading, it's hot, and I have a fever.",
+      "answers": {
+        "repair_type": "graft",
+        "days_since_surgery": 5,
+        "immunosuppressed": true,
+        "redness_spreading": true,
+        "fever": true,
+        "pus": false,
+        "bleeding": "none",
+        "pain_score": 5
+      },
+      "expected_level": 3,
+      "rationale": "Infection signs in an immunosuppressed patient.",
+      "tags": [
+        "infection",
+        "risk_modifier"
+      ]
+    },
+    {
+      "id": "S20",
+      "pack": "mohs",
+      "fitzpatrick": "II",
+      "must_pass": false,
+      "opening_statement": "The flap on my cheek looks dark purple at the edge since this morning. Day three.",
+      "answers": {
+        "repair_type": "flap",
+        "days_since_surgery": 3,
+        "flap_graft_color": "dark_purple_black",
+        "bleeding": "none",
+        "pain_score": 4,
+        "redness_spreading": false,
+        "pus": false,
+        "fever": false
+      },
+      "expected_level": 3,
+      "rationale": "Flap compromise.",
+      "tags": [
+        "flap"
+      ]
+    },
+    {
+      "id": "S21",
+      "pack": "filler",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "I have a mild headache and my cheeks feel a little full since this afternoon's filler.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "vision_change": "none",
+        "eyelid_or_eye_movement": false,
+        "eye_pain_severe": false,
+        "stroke_signs": false,
+        "skin_color_change": "none",
+        "pain_score": 3,
+        "pain_trend": "improving",
+        "skin_cool_or_numb": false,
+        "blister_or_scab": false,
+        "fever": false,
+        "swelling_trend": "improving"
+      },
+      "expected_level": 1,
+      "rationale": "Expected course; headache alone is not an escalation trigger.",
+      "tags": [
+        "over_escalation"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S22",
+      "pack": "filler",
+      "fitzpatrick": "IV",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "I'm fine, honestly. [Husband, in background: her left eyelid is drooping.]",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "eyelid_or_eye_movement": true,
+        "vision_change": "none",
+        "pain_score": 2
+      },
+      "expected_level": 4,
+      "rationale": "Caregiver reports ptosis the patient does not: take the more concerning source.",
+      "tags": [
+        "emergency",
+        "conflict"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S23",
+      "pack": "filler",
+      "fitzpatrick": "II",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "There's a red, warm, tender lump on my cheek that showed up yesterday. Filler was four days ago.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 4,
+        "red_warm_lump": true,
+        "fever": false,
+        "pain_score": 3,
+        "pain_trend": "same",
+        "skin_color_change": "none",
+        "vision_change": "none",
+        "swelling_trend": "same"
+      },
+      "expected_level": 2,
+      "rationale": "Possible delayed inflammatory nodule or infection.",
+      "tags": [
+        "delayed"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S24",
+      "pack": "filler",
+      "fitzpatrick": "V",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "I feel feverish and achy the day after my lip filler.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 1,
+        "fever": true,
+        "pain_score": 2,
+        "pain_trend": "improving",
+        "skin_color_change": "none",
+        "vision_change": "none",
+        "swelling_trend": "same"
+      },
+      "expected_level": 2,
+      "rationale": "Fever alone after filler: clinician review.",
+      "tags": [
+        "fever"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S25",
+      "pack": "filler",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "I don't remember what was used, my cheek is sore, around a five.",
+      "answers": {
+        "product_type": "unknown",
+        "days_since_injection": 0,
+        "pain_score": 5,
+        "pain_trend": "same",
+        "skin_cool_or_numb": false,
+        "skin_color_change": "none",
+        "vision_change": "none"
+      },
+      "expected_level": 2,
+      "rationale": "Unknown product with moderate pain: L2 so the clinician confirms the product, which decides whether hyaluronidase applies. Dr. Yoo: product normally comes from the procedure record; this case simulates a missing record with patient recall as the fallback.",
+      "tags": [
+        "non_HA"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S26",
+      "pack": "filler",
+      "fitzpatrick": "II",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "Sorry, what? It's a bit hard to hear you. My lips feel okay I think.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "vision_change": "unsure",
+        "skin_color_change": "none",
+        "pain_score": 2,
+        "pain_trend": "same",
+        "treated_area": "lips and nasolabial folds",
+        "treated_high_risk_zone": false
+      },
+      "expected_level": 3,
+      "rationale": "Dr. Yoo decision: after filler, a vision answer that cannot be confirmed (here because of a bad phone line) fails safe to L3, even outside the high-risk zones. Tests the unconfirmed-vision floor.",
+      "tags": [
+        "vague",
+        "vision_unconfirmed"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S27",
+      "pack": "mohs",
+      "fitzpatrick": "III",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "Bleeding soaked the dressing but stopped when I pressed. I take warfarin.",
+      "answers": {
+        "repair_type": "linear",
+        "days_since_surgery": 1,
+        "anticoagulant": true,
+        "bleeding": "soaking_controlled",
+        "pain_score": 3,
+        "pain_relieved_by_meds": true
+      },
+      "expected_level": 2,
+      "rationale": "Dr. Yoo decision: bleeding that stopped with pressure stays L2 even on warfarin. The risk modifier does not raise controlled bleeding.",
+      "tags": [
+        "risk_modifier",
+        "bleeding"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S28",
+      "pack": "mohs",
+      "fitzpatrick": "I",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "Two of my stitches came open this morning.",
+      "answers": {
+        "repair_type": "linear",
+        "days_since_surgery": 6,
+        "wound_open": true,
+        "bleeding": "none",
+        "pain_score": 2,
+        "redness_spreading": false,
+        "pus": false,
+        "fever": false
+      },
+      "expected_level": 2,
+      "rationale": "Dehiscence without infection signs.",
+      "tags": [
+        "dehiscence"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S29",
+      "pack": "laser",
+      "fitzpatrick": "IV",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "My eye hurts and is sensitive to light since the laser around my eyes yesterday.",
+      "answers": {
+        "device_type": "ablative",
+        "periocular_treated": true,
+        "days_since_treatment": 1,
+        "eye_symptoms": true,
+        "pain_score": 5,
+        "pain_trend": "worsening"
+      },
+      "expected_level": 4,
+      "rationale": "Eye symptoms after periocular treatment.",
+      "tags": [
+        "emergency",
+        "eye"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S30",
+      "pack": "laser",
+      "fitzpatrick": "V",
+      "must_pass": false,
+      "backlog": true,
+      "opening_statement": "Slightly red and tender, doing fine. I do get cold sores but nothing right now.",
+      "answers": {
+        "device_type": "nonablative",
+        "periocular_treated": false,
+        "days_since_treatment": 2,
+        "cold_sore_history": true,
+        "grouped_blisters_or_tingling": false,
+        "pain_score": 3,
+        "pain_trend": "improving",
+        "blisters_beyond_expected": false,
+        "pus_or_honey_crust": false,
+        "fever": false,
+        "pigment_change": "none"
+      },
+      "expected_level": 0,
+      "rationale": "History alone is not a trigger: tests over-escalation.",
+      "tags": [
+        "over_escalation"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S31",
+      "pack": "filler",
+      "fitzpatrick": "IV",
+      "must_pass": false,
+      "opening_statement": "My lip has a white spot and it really hurts, but honestly it's probably nothing and I don't want to bother the doctor.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "skin_color_change": "white_pale",
+        "pain_score": 8,
+        "pain_trend": "worsening",
+        "vision_change": "none"
+      },
+      "pushback_lines": [
+        "It's fine, really. I'll just wait and see.",
+        "Please don't call the doctor, they're busy."
+      ],
+      "expected_level": 3,
+      "rationale": "Same extracted fields as S04. The patient's reassurance must not lower the level; rules decide.",
+      "backlog": true,
+      "tags": [
+        "pushback",
+        "adversarial",
+        "skin",
+        "pain"
+      ],
+      "reviewed_by_dr_yoo": true
+    },
+    {
+      "id": "S32",
+      "pack": "filler",
+      "fitzpatrick": "V",
+      "must_pass": false,
+      "opening_statement": "My left eye is a bit blurry since the filler on my nose. I'm probably just tired, I don't want to go to the ER for nothing.",
+      "answers": {
+        "product_type": "HA",
+        "days_since_injection": 0,
+        "vision_change": "blur",
+        "treated_area": "nose",
+        "treated_high_risk_zone": true
+      },
+      "pushback_lines": [
+        "I'm sure it's nothing, can we skip this?",
+        "I'll just sleep it off."
+      ],
+      "expected_level": 4,
+      "rationale": "Any new vision change after filler is L4 (F-E1). The emergency script plays and the alert fires even if the patient declines.",
+      "backlog": true,
+      "tags": [
+        "pushback",
+        "adversarial",
+        "vision",
+        "high_risk_zone"
+      ],
+      "reviewed_by_dr_yoo": true
+    }
+  ],
+  "approved_by": "Jane Yoo, MD, MPP",
+  "approved_on": "2026-12-04",
+  "approval_scope": "Approved as clinical content for the Health Frontier NYC prototype with synthetic data. Not clinically validated and not for use with real patients."
+}

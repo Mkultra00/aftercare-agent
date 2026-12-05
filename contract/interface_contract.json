@@ -1,0 +1,87 @@
+{
+  "intake_event": {
+    "call_id": "string",
+    "patient_ref": "synthetic id",
+    "pack_id": "filler_v0|laser_v0|mohs_v0",
+    "timestamp": "iso8601",
+    "fields": {
+      "<field_id>": {
+        "value": "any",
+        "confidence": "0..1",
+        "evidence_quote": "string"
+      }
+    },
+    "vague": "bool",
+    "caregiver_present": "bool",
+    "photo": {
+      "received": "bool",
+      "description": "string",
+      "uncertainty": "string"
+    }
+  },
+  "rule_result": {
+    "call_id": "string",
+    "level": "0..4",
+    "fired_rules": [
+      "rule id"
+    ],
+    "reasons": [
+      "string"
+    ],
+    "evidence": [
+      "string"
+    ],
+    "modifiers_applied": [
+      "string"
+    ],
+    "needs_clarification": [
+      "field id"
+    ],
+    "emergency": "bool",
+    "rule_pack": {
+      "pack_id": "string",
+      "version": "string",
+      "status": "copied from the pack JSON status field"
+    }
+  },
+  "clinician_alert": {
+    "call_id": "string",
+    "level": "0..4",
+    "headline": "one line",
+    "soap": {
+      "S": "string",
+      "O": "photo description or none",
+      "A": "rules fired, not a diagnosis",
+      "P": "level action"
+    },
+    "audio_ref": "string",
+    "actions": [
+      "call_patient",
+      "bring_in_today",
+      "dismiss_with_note"
+    ],
+    "status": "open|acknowledged|closed",
+    "rule_pack": {
+      "pack_id": "string",
+      "version": "string",
+      "status": "copied from the pack JSON status field, shown as a banner"
+    },
+    "fired_rules": [
+      "rule id with one-line reason and evidence tag"
+    ],
+    "to_confirm": [
+      "information for the clinician to confirm on the call, never treatment advice"
+    ],
+    "clinician_action_log": [
+      {
+        "action": "call_patient|bring_in_today|dismiss_with_note",
+        "reason": "reached_patient_expected_course|reviewed_photo|other",
+        "note": "string",
+        "by": "string",
+        "at": "iso8601",
+        "rule_level_unchanged": "true (an override never edits the rule-set level)"
+      }
+    ]
+  },
+  "_additions_note": "rule_pack, to_confirm and clinician_action_log added Dec 4, 2026 (Jane adopted the design additions at 2:31 PM)."
+}
