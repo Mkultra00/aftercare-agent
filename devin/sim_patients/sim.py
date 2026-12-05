@@ -7,7 +7,8 @@ The simulated agent side says only the pack's `ask` strings, verbatim. It repeat
 same `ask` once if the reply is not an answer or is "not sure".
 `vague` is true when a field used by a level 3 or 4 rule is still "unsure" after that. It never decides a level.
 Fields with no `ask` (record fields) are copied from the card as a stand-in for the
-procedure record. Asked fields the card has no answer for come back as "unsure".
+procedure record. The agent asks only the fields on the card (fields not on the card stay
+absent), so the extracted event matches the card.
 """
 from __future__ import annotations
 
@@ -97,6 +98,8 @@ def _say(value) -> str:
         return "Yes."
     if value is False:
         return "No."
+    if value == UNSURE:
+        return UNSURE_TEXT
     return f"{str(value).replace('_', ' ')}."
 
 
@@ -117,7 +120,7 @@ def run_call(patient: SimPatient, pack: dict | None = None) -> SimCall:
     call = SimCall(patient=patient, pack_id=pack["pack_id"])
     call.transcript.append({"role": "patient", "text": patient.opening_statement})
     for f in pack["fields"]:
-        if not f.get("ask"):
+        if not f.get("ask") or f["id"] not in patient.answers:
             continue
         reply = ""
         for attempt in (1, 2):

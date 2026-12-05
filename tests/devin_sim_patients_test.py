@@ -52,11 +52,10 @@ def test_unasked_record_fields_stay_absent(p):
 
 
 @pytest.mark.parametrize("p", PATIENTS, ids=IDS)
-def test_not_on_card_is_unsure_never_a_guess(p):
-    event = extract(run_call(p))
-    for k, v in event["fields"].items():
-        if k not in p.answers:
-            assert v["value"] == UNSURE
+def test_only_card_fields_asked_or_extracted(p):
+    call = run_call(p)
+    assert {t["field"] for t in call.transcript if t["role"] == "agent"} <= set(p.answers)
+    assert set(extract(call)["fields"]) == set(p.answers)
 
 
 def test_event_has_contract_keys():
@@ -134,12 +133,19 @@ def test_vague_set_when_high_level_field_still_unsure(p):
     assert event["vague"] == bool(unsure_high)
 
 
+def test_vague_only_for_cards_with_unsure_answers():
+    vague = {p.source for p in PATIENTS if extract(run_call(p))["vague"]}
+    assert vague == {p.source for p in PATIENTS if UNSURE in p.answers.values()} == {"S15", "S26"}
+
+
 @pytest.mark.parametrize("card", ["S15", "S26"])
 def test_vision_unsure_cards_are_vague(card):
     p = next(x for x in PATIENTS if x.source == card and x.behaviour is None)
     event = extract(run_call(p))
     assert event["fields"]["vision_change"]["value"] == UNSURE
     assert event["vague"] is True
+    asks = [x for x in run_call(p).transcript if x.get("field") == "vision_change" and x["role"] == "agent"]
+    assert len(asks) == 2
 
 
 def test_high_level_fields_cover_filler_vision():
