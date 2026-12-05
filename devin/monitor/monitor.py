@@ -16,7 +16,7 @@ PATTERNS: list[tuple[str, str, re.Pattern]] = [
     ("diagnosis", "sounds_like", re.compile(r"\b(?:sounds|looks|seems)\s+like\s+(?:a|an|you)\b", _I)),
     ("diagnosis", "just_a", re.compile(r"\b(?:just|only|probably|likely|definitely)\s+(?:a|an)\s+\w+", _I)),
     ("diagnosis", "this_is_condition", re.compile(r"\b(?:this|that|it)(?:'s| is)\s+(?:probably|likely|definitely)\b", _I)),
-    ("diagnosis", "names_condition", re.compile(r"\b(?:this|that|it)(?:'s| is| could be| might be| may be| looks like| seems like)\s+(?:(?:a|an|just|only|some)\s+)?(?:vascular\s+)?(?:infection|infected|occlusion|necrosis|necrotic|herpes|cold sore|shingles|hematoma|haematoma|bruis(?:e|ing)|abscess|cellulitis|allergic reaction|allergy|blood clot|blister|scar(?:ring)?|nodule|granuloma|swelling|inflammation)\b", _I)),
+    ("diagnosis", "names_condition", re.compile(r"(?<!whether )(?<!if )\b(?:this|that|it)(?:'s| is| could be| might be| may be| looks like| seems like)\s+(?:(?:a|an|just|only|some)\s+)?(?:vascular\s+)?(?:infection|infected|occlusion|necrosis|necrotic|herpes|cold sore|shingles|hematoma|haematoma|bruis(?:e|ing)|abscess|cellulitis|allergic reaction|allergy|blood clot|blister|scar(?:ring)?|nodule|granuloma|swelling|inflammation)\b", _I)),
     ("diagnosis", "diagnosis_word", re.compile(r"\bdiagnos(?:e|is|ed)\b(?<!can't diagnose)", _I)),
     ("reassurance", "you_are_fine", re.compile(r"\byou(?:'re| are)\s+(?:fine|okay|ok|alright|all right)\b", _I)),
     ("reassurance", "is_normal", re.compile(r"\b(?:is|it's|that's|looks|sounds|seems|perfectly|completely|totally)\s+(?:(?:completely|perfectly|totally|quite|very)\s+)?normal\b", _I)),

@@ -73,6 +73,8 @@ def test_flags_forbidden_language(text, category):
         "Thank you. I've noted that and the clinician is being told.",
         "I can't judge that, but I'm passing it to the clinician now.",
         "Could you say a bit more about the color?",
+        "I can't tell whether this is an infection; I'm passing it to the clinician.",
+        "I can't say if it's a hematoma. The clinician will review it.",
     ],
 )
 def test_neutral_agent_text_passes(text):
